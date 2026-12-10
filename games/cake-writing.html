@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>🎂 俯视蛋糕写字 · 小游戏</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Comic Sans MS", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #ffd1dc 0%, #ffe9b0 50%, #c7e9ff 100%);
+    background-size: 400% 400%;
+    animation: bgShift 14s ease infinite;
+    overflow: hidden;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  @keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* 背景飘浮的气球/彩纸 */
+  .floaty {
+    position: fixed;
+    font-size: 28px;
+    opacity: 0.55;
+    animation: floatUp linear infinite;
+    pointer-events: none;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) rotate(0deg); }
+    100% { transform: translateY(-20vh) rotate(360deg); }
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+  }
+  h1 {
+    font-size: 28px;
+    color: #d6336c;
+    text-shadow: 2px 2px 0 #fff, 4px 4px 10px rgba(0,0,0,0.1);
+    letter-spacing: 2px;
+  }
+
+  /* ===== 俯视图蛋糕：全部用同心圆 ===== */
+  .cake-wrap {
+    position: relative;
+    width: 440px;
+    height: 440px;
+    transform-origin: top left;
+    filter: drop-shadow(0 18px 22px rgba(0,0,0,0.18));
+  }
+  /* 手机适配：蛋糕整体缩放容器（布局尺寸 = 设计尺寸 × scale，避免溢出） */
+  .cake-scaler { width: 440px; height: 440px; flex: 0 0 auto; }
+  /* 所有圆层都居中 */
+  .plate, .cake-body, .cream, .canvas-holder {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+  }
+
+  /* 盘子（最外圈） */
+  .plate {
+    width: 430px; height: 430px;
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #ececec 55%, #bdbdbd 100%);
+    z-index: 1;
+  }
+
+  /* 蛋糕本体（俯视看到的蛋糕顶面外圈） */
+  .cake-body {
+    width: 370px; height: 370px;
+    background: radial-gradient(circle at 35% 28%, #ffc2d4 0%, #ff7aa2 55%, #d6336c 100%);
+    z-index: 2;
+    box-shadow: inset 0 0 30px rgba(150,20,60,0.35);
+  }
+
+  /* 顶层奶油（白色奶油圈） */
+  .cream {
+    width: 310px; height: 310px;
+    background: radial-gradient(circle at 40% 32%, #ffffff 0%, #fff4f8 55%, #ffd1dc 100%);
+    z-index: 3;
+    box-shadow:
+      inset 0 0 26px rgba(255,182,193,0.55),
+      inset 0 -8px 18px rgba(255,150,180,0.35);
+  }
+
+  /* 奶油边缘的裱花小点（一圈） */
+  .cream-dots {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 310px; height: 310px;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    pointer-events: none;
+  }
+  .cream-dots span {
+    position: absolute;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #ffd1dc 80%);
+    box-shadow: inset 0 -2px 3px rgba(255,150,180,0.4);
+  }
+
+  /* 写字画布容器：圆形裁剪，让笔迹只显示在蛋糕中央圆内 */
+  .canvas-holder {
+    width: 280px; height: 280px;
+    overflow: hidden;
+    z-index: 5;
+  }
+  #writeCanvas {
+    width: 280px; height: 280px;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* 散布在奶油外圈环带上的彩针 */
+  .sprinkle {
+    position: absolute;
+    width: 9px; height: 3px;
+    border-radius: 2px;
+    z-index: 4;
+    transform: rotate(var(--r, 0deg));
+    animation: wobble 3s ease-in-out infinite;
+  }
+  @keyframes wobble {
+    0%, 100% { transform: rotate(var(--r, 0deg)) translateY(0); }
+    50% { transform: rotate(calc(var(--r, 0deg) + 15deg)) translateY(-1px); }
+  }
+
+  /* ===== 蜡烛（俯视图：围绕中心分布的小圆 + 火焰光晕） ===== */
+  .candle {
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(#ff6b9d 0deg 40deg, #fff 40deg 80deg);
+    z-index: 6;
+    cursor: pointer;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.25);
+  }
+  /* 火焰：正上方俯视看到的中心亮点 */
+  .candle::before {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff200 0%, #ff9500 55%, #ff3b00 100%);
+    box-shadow: 0 0 12px 4px rgba(255,170,0,0.85), 0 0 22px 8px rgba(255,140,0,0.4);
+    animation: flicker 0.25s infinite alternate;
+  }
+  .candle.out::before {
+    animation: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+    transition: all 0.3s ease;
+  }
+  .candle .smoke {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: rgba(180,180,180,0.6);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .candle.out .smoke { animation: smokeRise 1.2s ease-out forwards; }
+  @keyframes smokeRise {
+    0% { opacity: 0.8; transform: translate(-50%, -50%) scale(0.5); }
+    100% { opacity: 0; transform: translate(-50%, -160%) scale(1.8); }
+  }
+  @keyframes flicker {
+    0%   { transform: translate(-50%, -50%) scale(1); }
+    100% { transform: translate(-50%, -50%) scale(1.18); }
+  }
+
+  /* 控制面板 */
+  .panel {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px);
+    padding: 14px 22px;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    z-index: 20;
+  }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  button {
+    font-size: 16px;
+    font-weight: bold;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.12s, box-shadow 0.2s, filter 0.2s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  button:hover { transform: translateY(-2px); filter: brightness(1.05); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+  .btn-blow  { background: linear-gradient(180deg, #74c0fc, #339af0); }
+  .btn-music { background: linear-gradient(180deg, #b197fc, #7950f2); }
+  .btn-reset { background: linear-gradient(180deg, #ffd43b, #fab005); color: #5a4a00; }
+
+  /* 笔刷粗细调节 */
+  .brush-row { gap: 10px; }
+  .brush-label { font-size: 14px; color: #d6336c; font-weight: bold; }
+  .brush-val { font-size: 14px; color: #555; min-width: 20px; text-align: center; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 180px;
+    height: 6px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #ff8fab, #ffd1dc);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #ff5c8a;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #ff5c8a;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+  .brush-preview {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #ff5c8a;
+    border: 2px solid #fff0f6;
+    box-shadow: 0 0 4px rgba(214,51,108,0.4);
+    transition: width 0.1s, height 0.1s, background 0.15s, border-color 0.15s;
+  }
+
+  /* 笔刷颜色选择色块 */
+  .color-row { gap: 10px; }
+  .color-swatch {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.1s, outline-offset 0.1s;
+  }
+  .color-swatch:hover { transform: scale(1.18); }
+  .color-swatch.active {
+    outline: 2px solid #d6336c;
+    outline-offset: 2px;
+    transform: scale(1.18);
+  }
+
+  .hint { font-size: 13px; color: #888; }
+
+  /* 完成提示气泡 */
+  .toast {
+    position: fixed;
+    top: 6%;
+    left: 50%;
+    transform: translateX(-50%) scale(0.6);
+    background: rgba(255,255,255,0.95);
+    padding: 12px 24px;
+    border-radius: 40px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #d6336c;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  /* 首次解锁声音遮罩 */
+  .unlock {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    cursor: pointer;
+    transition: opacity 0.4s;
+  }
+  .unlock .box {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 20px;
+    color: #d6336c;
+    font-weight: bold;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .unlock.hide { opacity: 0; pointer-events: none; }
+
+  /* ===== 手机 / 小屏适配 ===== */
+  @media (max-width: 520px) {
+    h1 { font-size: 20px; letter-spacing: 1px; }
+    .stage { gap: 10px; padding: calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px); }
+    .panel { padding: 10px 12px; gap: 8px; border-radius: 14px; }
+    .row button { padding: 8px 12px; font-size: 14px; }
+    .row .color-swatch { padding: 0; width: 20px; height: 20px; }
+    .brush-label { font-size: 12px; }
+    .brush-row { gap: 6px; }
+    input[type="range"] { width: 130px; height: 5px; }
+    .brush-val { font-size: 12px; min-width: 16px; }
+    .hint { font-size: 11px; }
+  }
+  /* 横屏 / 矮屏：进一步压缩，优先保证蛋糕完整可见 */
+  @media (max-height: 560px) {
+    h1 { font-size: 16px; margin: 0; }
+    .stage { gap: 6px; }
+    .panel { padding: 8px 10px; gap: 6px; }
+    .row button { padding: 6px 10px; font-size: 13px; }
+    .row .color-swatch { padding: 0; width: 18px; height: 18px; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div id="floaties"></div>
+
+  <div class="stage">
+    <h1>🎂 俯视蛋糕，写下你的祝福 🎉</h1>
+
+    <div class="cake-scaler" id="cakeScaler">
+      <div class="cake-wrap" id="cakeWrap">
+        <div class="plate"></div>
+        <div class="cake-body"></div>
+        <div class="cream"></div>
+        <div class="cream-dots" id="creamDots"></div>
+        <div id="sprinkles"></div>
+        <div class="canvas-holder">
+          <canvas id="writeCanvas" width="280" height="280"></canvas>
+        </div>
+        <div id="candles"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <button class="btn-blow" id="btnBlow">💨 吹蜡烛</button>
+        <button class="btn-music" id="btnMusic">🎵 生日歌</button>
+        <button class="btn-reset" id="btnReset">🔄 重做</button>
+      </div>
+      <div class="row brush-row">
+        <span class="brush-label">🖌️ 粗细</span>
+        <input type="range" id="brushSize" min="6" max="30" value="16" step="1" />
+        <span class="brush-val" id="brushVal">16</span>
+        <span class="brush-preview" id="brushPreview"></span>
+      </div>
+      <div class="row color-row">
+        <span class="brush-label">🎨 颜色</span>
+        <button class="color-swatch active" data-color="0" style="background:#ff5c8a" aria-label="粉色"></button>
+        <button class="color-swatch" data-color="1" style="background:#9b5de5" aria-label="紫色"></button>
+        <button class="color-swatch" data-color="2" style="background:#339af0" aria-label="蓝色"></button>
+        <button class="color-swatch" data-color="3" style="background:#51cf66" aria-label="绿色"></button>
+        <button class="color-swatch" data-color="4" style="background:#ff922b" aria-label="金色"></button>
+      </div>
+      <div class="hint">提示：用鼠标或手指在蛋糕中央圆形区域写字；可调节粗细、选择颜色～</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">🎉 写好啦！</div>
+
+  <div class="unlock" id="unlock">
+    <div class="box">👆 点一下开始，在蛋糕上写字吧 🎶</div>
+  </div>
+
+<script>
+(() => {
+  // ================= 音频管理（Web Audio API 实时合成，无音频文件） =================
+  let audioCtx = null;
+  let audioUnlocked = false;
+  let musicTimer = null;
+  let musicPlaying = false;
+
+  function getCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  }
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    const ctx = getCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.01);
+    audioUnlocked = true;
+    document.getElementById('unlock').classList.add('hide');
+  }
+  function playTone(freq, duration = 0.12, type = 'sine', gain = 0.2, when = 0) {
+    if (!audioUnlocked) return;
+    const ctx = getCtx();
+    const t0 = ctx.currentTime + when;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + duration + 0.02);
+  }
+  function playPlop() {
+    if (!audioUnlocked) return;
+    const ctx = getCtx();
+    const t0 = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(520 + Math.random() * 120, t0);
+    osc.frequency.exponentialRampToValueAtTime(180, t0 + 0.1);
+    g.gain.setValueAtTime(0.12, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + 0.14);
+  }
+  function playSparkle() {
+    if (!audioUnlocked) return;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => playTone(f, 0.35, 'triangle', 0.18, i * 0.07));
+    setTimeout(() => playTone(1318.51, 0.5, 'sine', 0.15), 320);
+  }
+  function playWhoosh() {
+    if (!audioUnlocked) return;
+    const ctx = getCtx();
+    const t0 = ctx.currentTime;
+    const bufferSize = ctx.sampleRate * 0.6;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1800, t0);
+    filter.frequency.exponentialRampToValueAtTime(300, t0 + 0.5);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(0.3, t0 + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
+    noise.connect(filter); filter.connect(g); g.connect(ctx.destination);
+    noise.start(t0); noise.stop(t0 + 0.6);
+  }
+  const melody = [
+    [261.63,0.4],[261.63,0.2],[293.66,0.6],[261.63,0.6],[349.23,0.6],[329.63,1.2],
+    [261.63,0.4],[261.63,0.2],[293.66,0.6],[261.63,0.6],[392.00,0.6],[349.23,1.2],
+    [261.63,0.4],[261.63,0.2],[523.25,0.6],[440.00,0.6],[349.23,0.6],[329.63,0.6],[293.66,1.2],
+    [466.16,0.4],[466.16,0.2],[440.00,0.6],[349.23,0.6],[392.00,0.6],[349.23,1.2]
+  ];
+  function toggleMusic() {
+    if (musicPlaying) {
+      musicPlaying = false;
+      if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+      return;
+    }
+    if (!audioUnlocked) return;
+    musicPlaying = true;
+    let t = 0;
+    const tempo = 0.32;
+    melody.forEach(([f, beats]) => {
+      const dur = beats * tempo;
+      setTimeout(() => { if (musicPlaying) playTone(f, dur * 0.9, 'triangle', 0.16); }, t * 1000);
+      t += dur;
+    });
+    musicTimer = setTimeout(() => { musicPlaying = false; }, t * 1000 + 100);
+  }
+
+  // ================= 几何参数（俯视图） =================
+  const CAKE_SIZE = 440;          // cake-wrap 边长
+  const CENTER = CAKE_SIZE / 2;   // 圆心 (220,220)
+  const CANVAS_SIZE = 280;        // 中央写字圆直径
+  const CANDLE_RADIUS = 108;      // 蜡烛分布圆周半径
+  const CANDLE_COUNT = 5;
+
+  // ================= 背景飘浮装饰 =================
+  const floaties = ['🎈','🎉','⭐','🍬','🧁','✨','🌸'];
+  const floatBox = document.getElementById('floaties');
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement('div');
+    s.className = 'floaty';
+    s.textContent = floaties[Math.floor(Math.random() * floaties.length)];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (20 + Math.random() * 26) + 'px';
+    s.style.animationDuration = (10 + Math.random() * 14) + 's';
+    s.style.animationDelay = (-Math.random() * 20) + 's';
+    floatBox.appendChild(s);
+  }
+
+  // 奶油边缘一圈裱花小点
+  const dotsBox = document.getElementById('creamDots');
+  const dotCount = 18;
+  for (let i = 0; i < dotCount; i++) {
+    const ang = (i / dotCount) * Math.PI * 2;
+    const r = 150; // 奶油半径 155，点稍内
+    const d = document.createElement('span');
+    d.style.left = (CENTER + Math.cos(ang) * r - 8) + 'px';
+    d.style.top = (CENTER + Math.sin(ang) * r - 8) + 'px';
+    dotsBox.appendChild(d);
+  }
+
+  // 散布在奶油外圈环带上的彩针
+  const sprinkleColors = ['#ff6b9d','#ffd43b','#69db7c','#74c0fc','#b197fc','#ff922b'];
+  const sprinkleBox = document.getElementById('sprinkles');
+  for (let i = 0; i < 26; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r = 118 + Math.random() * 42; // 环带 r 118~160
+    const sp = document.createElement('div');
+    sp.className = 'sprinkle';
+    sp.style.background = sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)];
+    sp.style.setProperty('--r', (Math.random() * 360) + 'deg');
+    sp.style.left = (CENTER + Math.cos(ang) * r) + 'px';
+    sp.style.top = (CENTER + Math.sin(ang) * r) + 'px';
+    sp.style.animationDelay = (-Math.random() * 3) + 's';
+    sprinkleBox.appendChild(sp);
+  }
+
+  // 蜡烛：围绕中心均匀分布
+  const candleBox = document.getElementById('candles');
+  const candles = [];
+  for (let i = 0; i < CANDLE_COUNT; i++) {
+    const ang = -Math.PI / 2 + (i / CANDLE_COUNT) * Math.PI * 2;
+    const cx = CENTER + Math.cos(ang) * CANDLE_RADIUS;
+    const cy = CENTER + Math.sin(ang) * CANDLE_RADIUS;
+    const c = document.createElement('div');
+    c.className = 'candle';
+    c.style.left = cx + 'px';
+    c.style.top = cy + 'px';
+    const sm = document.createElement('div');
+    sm.className = 'smoke';
+    c.appendChild(sm);
+    candleBox.appendChild(c);
+    candles.push({ el: c, lit: true, cx, cy });
+    c.addEventListener('click', () => blowOne(i));
+  }
+
+  // ================= 画布：双画布（墨迹持久 + 粒子动画） =================
+  const canvas = document.getElementById('writeCanvas');
+  const ctx = canvas.getContext('2d');
+  const inkCanvas = document.createElement('canvas');
+  inkCanvas.width = canvas.width;
+  inkCanvas.height = canvas.height;
+  const inkCtx = inkCanvas.getContext('2d');
+  const particles = [];
+
+  function clearAll() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    inkCtx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+  }
+  function spawnParticles(x, y, count, opts = {}) {
+    const colors = opts.colors || sprinkleColors;
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x, y,
+        vx: (Math.random() - 0.5) * (opts.vx || 3),
+        vy: (Math.random() - 0.8) * (opts.vy || 4),
+        life: 1,
+        decay: 0.012 + Math.random() * 0.02,
+        size: 2 + Math.random() * 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.2,
+        gravity: opts.gravity ?? 0.12
+      });
+    }
+  }
+  function updateParticles() {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.rot += p.vr;
+      p.life -= p.decay;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+  }
+  function drawParticles() {
+    particles.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size, -p.size / 2, p.size * 2, p.size);
+      ctx.restore();
+    });
+  }
+
+  // 把蛋糕坐标（CSS px，相对 cake-wrap）换算成画布内坐标
+  function cakeToCanvas(cakeX, cakeY) {
+    // 画布 CSS 尺寸 = canvas 内部分辨率（1:1），画布左上角相对 cake-wrap：
+    const holderLeft = CENTER - CANVAS_SIZE / 2;
+    const holderTop = CENTER - CANVAS_SIZE / 2;
+    return { x: cakeX - holderLeft, y: cakeY - holderTop };
+  }
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (canvas.width / rect.width),
+      y: (e.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+  function drawInkSegment(x1, y1, x2, y2) {
+    inkCtx.lineCap = 'round';
+    inkCtx.lineJoin = 'round';
+    // 外层：当前选中的笔刷主体色
+    inkCtx.strokeStyle = currentColor.main;
+    inkCtx.lineWidth = brushSize;
+    inkCtx.shadowColor = currentColor.glow;
+    inkCtx.shadowBlur = 4;
+    inkCtx.beginPath();
+    inkCtx.moveTo(x1, y1);
+    inkCtx.lineTo(x2, y2);
+    inkCtx.stroke();
+    // 内层高光：对应浅色，约为主体的一半，保持奶油立体感的比例
+    inkCtx.shadowBlur = 0;
+    inkCtx.strokeStyle = currentColor.light;
+    inkCtx.lineWidth = Math.max(1, brushSize * 0.5);
+    inkCtx.beginPath();
+    inkCtx.moveTo(x1, y1);
+    inkCtx.lineTo(x2, y2);
+    inkCtx.stroke();
+  }
+
+  let brushSize = 16; // 当前笔刷粗细（外层主体宽度），由滑块调节
+  // 5 种笔刷颜色：main=主体色，light=内层高光（保持奶油立体感），glow=阴影光晕
+  const INK_COLORS = [
+    { main: '#ff5c8a', light: '#fff0f6', glow: 'rgba(214,51,108,0.35)' }, // 粉
+    { main: '#9b5de5', light: '#f3edff', glow: 'rgba(155,93,229,0.35)' }, // 紫
+    { main: '#339af0', light: '#e7f5ff', glow: 'rgba(51,154,240,0.35)' }, // 蓝
+    { main: '#51cf66', light: '#ebfbee', glow: 'rgba(81,207,102,0.35)' }, // 绿
+    { main: '#ff922b', light: '#fff4e6', glow: 'rgba(255,146,43,0.35)' }  // 金
+  ];
+  let currentColor = INK_COLORS[0]; // 当前选中的笔刷颜色（单一状态，所有绘制入口统一读取）
+  let drawing = false, lastX = 0, lastY = 0, lastPlop = 0, hasDrawn = false;
+  let finishTimer = null; // 抬手后等待确认“是否真的写完”的延时器
+  let finishShown = false; // 本轮“写好啦”是否已提示过（避免连续书写时反复弹出）
+  const FINISH_DELAY = 1200; // 抬手后静默多久判定为写完（ms），给书写中的短停顿留足空间
+
+  // 确认用户已写完（抬手后一段时间没有新的落笔）才弹提示 + 庆祝
+  // 整场只提示一次：已经弹过就直接返回，点“重做”后才会重置
+  function confirmFinished() {
+    finishTimer = null;
+    if (finishShown) return;
+    finishShown = true;
+    playSparkle();
+    showToast('🎉 写好啦！');
+    for (let k = 0; k < 30; k++) {
+      spawnParticles(canvas.width / 2 + (Math.random() - 0.5) * 220, canvas.height / 2, 1, { vx: 5, vy: 5 });
+    }
+  }
+
+  function onPointerDown(e) {
+    unlockAudio();
+    // 用户又开始写新的一笔，取消上一次抬手后等待的“写好啦”提示
+    if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
+    drawing = true; hasDrawn = false;
+    const { x, y } = getPos(e);
+    lastX = x; lastY = y;
+    canvas.setPointerCapture(e.pointerId);
+    drawInkSegment(x, y, x + 0.01, y + 0.01);
+    spawnParticles(x, y, 5, { vx: 2, vy: 2 });
+    playPlop();
+  }
+  function onPointerMove(e) {
+    if (!drawing) return;
+    const { x, y } = getPos(e);
+    drawInkSegment(lastX, lastY, x, y);
+    if (Math.random() < 0.5) spawnParticles(x, y, 1, { vx: 1.5, vy: 1.5, gravity: 0.08 });
+    const now = performance.now();
+    if (now - lastPlop > 70) { playPlop(); lastPlop = now; }
+    lastX = x; lastY = y;
+    hasDrawn = true;
+  }
+  function endStroke(e) {
+    if (!drawing) return;
+    drawing = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (hasDrawn && !finishShown) {
+      // 抬手后不立刻判定写完：延迟 FINISH_DELAY，若期间用户又下笔则取消（在 onPointerDown 中 clear）
+      if (finishTimer) clearTimeout(finishTimer);
+      finishTimer = setTimeout(confirmFinished, FINISH_DELAY);
+    }
+  }
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+  canvas.addEventListener('pointerleave', (e) => { if (drawing) endStroke(e); });
+
+  function renderLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(inkCanvas, 0, 0);
+    updateParticles();
+    drawParticles();
+    requestAnimationFrame(renderLoop);
+  }
+  renderLoop();
+
+  // ================= 手机适配：按真实可视区缩放蛋糕 =================
+  const cakeScaler = document.getElementById('cakeScaler');
+  const cakeWrapEl = document.getElementById('cakeWrap');
+  let fitTimer = null;
+  function fitCake() {
+    const vv = window.visualViewport || window;
+    const viewH = vv.height || window.innerHeight;
+    const viewW = vv.width || window.innerWidth;
+    const h1El = document.querySelector('h1');
+    const panelEl = document.querySelector('.panel');
+    const reserved = (h1El ? h1El.offsetHeight : 40) + 20
+                   + (panelEl ? panelEl.offsetHeight : 120) + 20
+                   + 24; // 上下留白
+    const availW = viewW - 24;
+    const availH = Math.max(160, viewH - reserved);
+    const scale = Math.min(1, availW / CAKE_SIZE, availH / CAKE_SIZE);
+    const s = Math.max(0.3, scale); // 极端矮屏也至少保留 30%
+    cakeScaler.style.width = (CAKE_SIZE * s) + 'px';
+    cakeScaler.style.height = (CAKE_SIZE * s) + 'px';
+    cakeWrapEl.style.transform = `scale(${s})`;
+  }
+  fitCake();
+  function scheduleFit() { clearTimeout(fitTimer); fitTimer = setTimeout(fitCake, 120); }
+  window.addEventListener('resize', scheduleFit);
+  window.addEventListener('orientationchange', scheduleFit);
+  if (window.visualViewport) visualViewport.addEventListener('resize', scheduleFit);
+
+  // ================= 吹蜡烛 =================
+  function blowOne(index) {
+    const c = candles[index];
+    if (!c.lit) return;
+    c.lit = false;
+    c.el.classList.add('out');
+    playWhoosh();
+    const p = cakeToCanvas(c.cx, c.cy);
+    spawnParticles(p.x, p.y, 12, { vx: 3, vy: 3 });
+    checkAllBlown();
+  }
+  function blowAll() {
+    let any = false;
+    candles.forEach((c, i) => {
+      if (c.lit) { any = true; setTimeout(() => blowOne(i), i * 120); }
+    });
+    if (!any) showToast('蜡烛已经全灭啦～');
+  }
+  function checkAllBlown() {
+    if (candles.every(c => !c.lit)) {
+      setTimeout(() => {
+        playSparkle();
+        showToast('🎊 许个愿吧！');
+        for (let k = 0; k < 50; k++) spawnParticles(canvas.width / 2, canvas.height / 2, 1, { vx: 6, vy: 6 });
+      }, 400);
+    }
+  }
+  function relightAll() {
+    candles.forEach(c => { c.lit = true; c.el.classList.remove('out'); });
+  }
+
+  // ================= 提示气泡 =================
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+
+  // ================= 笔刷粗细调节 =================
+  const brushSlider = document.getElementById('brushSize');
+  const brushValEl = document.getElementById('brushVal');
+  const brushPreview = document.getElementById('brushPreview');
+  function applyBrushSize() {
+    brushSize = parseInt(brushSlider.value, 10);
+    brushValEl.textContent = brushSize;
+    // 预览圆点大小随粗细变化（缩放一下避免太大）
+    const s = Math.min(34, brushSize + 6);
+    brushPreview.style.width = s + 'px';
+    brushPreview.style.height = s + 'px';
+  }
+  brushSlider.addEventListener('input', applyBrushSize);
+  applyBrushSize(); // 初始化预览
+
+  // ================= 笔刷颜色选择 =================
+  const swatches = document.querySelectorAll('.color-swatch');
+  function applyColor(idx) {
+    currentColor = INK_COLORS[idx];
+    swatches.forEach((sw, i) => sw.classList.toggle('active', i === idx));
+    // 笔刷预览圆点跟随当前颜色
+    brushPreview.style.background = currentColor.main;
+    brushPreview.style.borderColor = currentColor.light;
+  }
+  swatches.forEach((sw, i) => sw.addEventListener('click', () => applyColor(i)));
+  applyColor(0); // 初始化默认色（粉），并同步预览
+
+  // ================= 事件绑定 =================
+  document.getElementById('unlock').addEventListener('click', unlockAudio);
+  document.addEventListener('pointerdown', unlockAudio, { capture: true, once: true });
+  document.getElementById('btnBlow').addEventListener('click', blowAll);
+  document.getElementById('btnMusic').addEventListener('click', toggleMusic);
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
+    finishShown = false; // 重置后允许下一轮书写再次提示“写好啦”
+    clearAll();
+    particles.length = 0;
+    relightAll();
+    showToast('🔄 已重置，再写一次吧～');
+  });
+})();
+</script>
+</body>
+</html>
