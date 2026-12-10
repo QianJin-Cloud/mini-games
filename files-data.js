@@ -1,8 +1,8 @@
 // ⚠ 本文件由 scan.js 自动生成，请勿手动编辑（改了也会被下次扫描覆盖）。
-// 生成时间：2026-12-10T05:35:35.983Z
+// 生成时间：2026-12-10T05:44:28.472Z
 // 想让某个人页面自定义分类/图标/简介，请改那个 html 的 <head> 里的 wb-* 标签。
 window.__GAMES_INDEX__ = {
-  "generatedAt": "2026-12-10T05:35:35.983Z",
+  "generatedAt": "2026-12-10T05:44:28.472Z",
   "rootName": "mini-games",
   "scanDirs": [
     ".",
@@ -25,7 +25,7 @@ window.__GAMES_INDEX__ = {
       "tags": [],
       "group": "games",
       "size": 30893,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.782Z",
       "order": 0
     },
     {
@@ -47,7 +47,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 255272,
-      "mtime": "2026-12-10T05:35:30.554Z",
+      "mtime": "2026-12-10T05:44:23.785Z",
       "order": 5
     },
     {
@@ -66,7 +66,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 26073,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.782Z",
       "order": 10
     },
     {
@@ -87,7 +87,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 51402,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.782Z",
       "order": 15
     },
     {
@@ -107,7 +107,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 15640,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.783Z",
       "order": 20
     },
     {
@@ -127,7 +127,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 15925,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.782Z",
       "order": 30
     },
     {
@@ -147,7 +147,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 18991,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.782Z",
       "order": 40
     },
     {
@@ -167,7 +167,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 22696,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.783Z",
       "order": 50
     },
     {
@@ -187,29 +187,8 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 44906,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.783Z",
       "order": 60
-    },
-    {
-      "file": "merge-2048.html",
-      "rel": "games/merge-2048.html",
-      "url": "games/merge-2048.html",
-      "title": "数字合并 · 极速 2048",
-      "desc": "滑动合并相同数字，限时内冲上 2048",
-      "category": "游戏",
-      "icon": "🔢",
-      "tags": [
-        "数字",
-        "合并",
-        "2048",
-        "益智",
-        "限时",
-        "休闲"
-      ],
-      "group": "games",
-      "size": 19784,
-      "mtime": "2026-12-10T05:35:30.552Z",
-      "order": 100
     },
     {
       "file": "perfect-cutting.html",
@@ -228,7 +207,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 13340,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.783Z",
       "order": 100
     },
     {
@@ -248,7 +227,28 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 55046,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.783Z",
+      "order": 100
+    },
+    {
+      "file": "merge-2048.html",
+      "rel": "games/merge-2048.html",
+      "url": "games/merge-2048.html",
+      "title": "数字合并 · 极速 2048",
+      "desc": "滑动合并相同数字，限时内冲上 2048",
+      "category": "游戏",
+      "icon": "🔢",
+      "tags": [
+        "数字",
+        "合并",
+        "2048",
+        "益智",
+        "限时",
+        "休闲"
+      ],
+      "group": "games",
+      "size": 19784,
+      "mtime": "2026-12-10T05:44:23.782Z",
       "order": 100
     },
     {
@@ -268,7 +268,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 49021,
-      "mtime": "2026-12-10T05:35:30.552Z",
+      "mtime": "2026-12-10T05:44:23.784Z",
       "order": 20
     }
   ]
