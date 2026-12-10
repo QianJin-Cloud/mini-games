@@ -1,8 +1,8 @@
 // ⚠ 本文件由 scan.js 自动生成，请勿手动编辑（改了也会被下次扫描覆盖）。
-// 生成时间：2026-12-10T05:44:28.472Z
+// 生成时间：2026-12-10T05:53:23.681Z
 // 想让某个人页面自定义分类/图标/简介，请改那个 html 的 <head> 里的 wb-* 标签。
 window.__GAMES_INDEX__ = {
-  "generatedAt": "2026-12-10T05:44:28.472Z",
+  "generatedAt": "2026-12-10T05:53:23.681Z",
   "rootName": "mini-games",
   "scanDirs": [
     ".",
@@ -25,7 +25,7 @@ window.__GAMES_INDEX__ = {
       "tags": [],
       "group": "games",
       "size": 30893,
-      "mtime": "2026-12-10T05:44:23.782Z",
+      "mtime": "2026-12-10T05:53:19.598Z",
       "order": 0
     },
     {
@@ -47,7 +47,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 255272,
-      "mtime": "2026-12-10T05:44:23.785Z",
+      "mtime": "2026-12-10T05:53:19.601Z",
       "order": 5
     },
     {
@@ -66,7 +66,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 26073,
-      "mtime": "2026-12-10T05:44:23.782Z",
+      "mtime": "2026-12-10T05:53:19.598Z",
       "order": 10
     },
     {
@@ -87,7 +87,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 51402,
-      "mtime": "2026-12-10T05:44:23.782Z",
+      "mtime": "2026-12-10T05:53:19.598Z",
       "order": 15
     },
     {
@@ -107,7 +107,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 15640,
-      "mtime": "2026-12-10T05:44:23.783Z",
+      "mtime": "2026-12-10T05:53:19.599Z",
       "order": 20
     },
     {
@@ -127,7 +127,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 15925,
-      "mtime": "2026-12-10T05:44:23.782Z",
+      "mtime": "2026-12-10T05:53:19.598Z",
       "order": 30
     },
     {
@@ -147,7 +147,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 18991,
-      "mtime": "2026-12-10T05:44:23.782Z",
+      "mtime": "2026-12-10T05:53:19.598Z",
       "order": 40
     },
     {
@@ -167,7 +167,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 22696,
-      "mtime": "2026-12-10T05:44:23.783Z",
+      "mtime": "2026-12-10T05:53:19.599Z",
       "order": 50
     },
     {
@@ -187,48 +187,8 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 44906,
-      "mtime": "2026-12-10T05:44:23.783Z",
+      "mtime": "2026-12-10T05:53:19.599Z",
       "order": 60
-    },
-    {
-      "file": "perfect-cutting.html",
-      "rel": "games/perfect-cutting.html",
-      "url": "games/perfect-cutting.html",
-      "title": "完美切割 - Canvas游戏",
-      "desc": "拖拽画线切割多边形，均分图形拿到星级，支持键盘与触屏操作。",
-      "category": "游戏",
-      "icon": "✂️",
-      "tags": [
-        "休闲",
-        "键盘",
-        "触屏",
-        "canvas",
-        "多边形"
-      ],
-      "group": "games",
-      "size": 13340,
-      "mtime": "2026-12-10T05:44:23.783Z",
-      "order": 100
-    },
-    {
-      "file": "tank-battle.html",
-      "rel": "games/tank-battle.html",
-      "url": "games/tank-battle.html",
-      "title": "坦克大战 · 十关战役 | Tank Battle",
-      "desc": "经典坦克大战：守老巢、歼敌军，十关战役任你打，砖墙炸开、道具吃满。",
-      "category": "游戏",
-      "icon": "🎖️",
-      "tags": [
-        "坦克",
-        "射击",
-        "关卡",
-        "经典",
-        "街机"
-      ],
-      "group": "games",
-      "size": 55046,
-      "mtime": "2026-12-10T05:44:23.783Z",
-      "order": 100
     },
     {
       "file": "merge-2048.html",
@@ -248,7 +208,47 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 19784,
-      "mtime": "2026-12-10T05:44:23.782Z",
+      "mtime": "2026-12-10T05:53:19.599Z",
+      "order": 100
+    },
+    {
+      "file": "perfect-cutting.html",
+      "rel": "games/perfect-cutting.html",
+      "url": "games/perfect-cutting.html",
+      "title": "完美切割 - Canvas游戏",
+      "desc": "拖拽画线切割多边形，均分图形拿到星级，支持键盘与触屏操作。",
+      "category": "游戏",
+      "icon": "✂️",
+      "tags": [
+        "休闲",
+        "键盘",
+        "触屏",
+        "canvas",
+        "多边形"
+      ],
+      "group": "games",
+      "size": 13340,
+      "mtime": "2026-12-10T05:53:19.599Z",
+      "order": 100
+    },
+    {
+      "file": "tank-battle.html",
+      "rel": "games/tank-battle.html",
+      "url": "games/tank-battle.html",
+      "title": "坦克大战 · 十关战役 | Tank Battle",
+      "desc": "经典坦克大战：守老巢、歼敌军，十关战役任你打，砖墙炸开、道具吃满。",
+      "category": "游戏",
+      "icon": "🎖️",
+      "tags": [
+        "坦克",
+        "射击",
+        "关卡",
+        "经典",
+        "街机"
+      ],
+      "group": "games",
+      "size": 55046,
+      "mtime": "2026-12-10T05:53:19.599Z",
       "order": 100
     },
     {
@@ -268,7 +268,7 @@ window.__GAMES_INDEX__ = {
       ],
       "group": "games",
       "size": 49021,
-      "mtime": "2026-12-10T05:44:23.784Z",
+      "mtime": "2026-12-10T05:53:19.600Z",
       "order": 20
     }
   ]
